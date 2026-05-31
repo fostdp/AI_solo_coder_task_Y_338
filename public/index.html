@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代泥范铸造工艺系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏺 古代泥范铸造工艺系统 v2.0</h1>
+            <p class="subtitle">基于AncientCastingFramework · 工程化版</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-section">
+                <div class="canvas-wrapper">
+                    <canvas id="castingCanvas" width="800" height="500"></canvas>
+                    <div class="phase-indicator">
+                        <span id="phaseText">准备阶段</span>
+                    </div>
+                </div>
+                <div class="result-panel" id="resultPanel">
+                    <div class="result-item">
+                        <span class="label">铸件完整性</span>
+                        <div class="progress-bar">
+                            <div class="progress" id="integrityBar"></div>
+                        </div>
+                        <span class="value" id="integrityValue">--%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="label">表面质量</span>
+                        <div class="progress-bar">
+                            <div class="progress" id="surfaceBar"></div>
+                        </div>
+                        <span class="value" id="surfaceValue">--%</span>
+                    </div>
+                </div>
+                <div class="defect-panel" id="defectPanel" style="display: none;">
+                    <h3>🔍 缺陷分析</h3>
+                    <div class="defect-grid">
+                        <div class="defect-item">
+                            <span class="defect-label">表面气孔</span>
+                            <span class="defect-value" id="surfaceBubblesValue">--</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">皮下气孔</span>
+                            <span class="defect-value" id="subsurfaceBubblesValue">--</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">气孔率</span>
+                            <span class="defect-value" id="porosityRateValue">--%</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">平均气孔尺寸</span>
+                            <span class="defect-value" id="avgBubbleSizeValue">--mm</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">冷隔数量</span>
+                            <span class="defect-value" id="coldShutCountValue">--</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">冷隔严重度</span>
+                            <span class="defect-value" id="coldShutSeverityValue">--%</span>
+                        </div>
+                        <div class="defect-item">
+                            <span class="defect-label">裂纹数量</span>
+                            <span class="defect-value" id="crackCountValue">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="framework-panel" id="frameworkPanel" style="display: none;">
+                    <h3>🧪 框架子模型数据 <span class="framework-version">AncientCastingFramework v1.0</span></h3>
+                    <div class="framework-grid">
+                        <div class="framework-sub filling-sub">
+                            <h4>⚗️ 充型模型</h4>
+                            <div class="sub-item"><span class="sub-label">流动前沿温度</span><span class="sub-value" id="frameworkFillTemp">--°C</span></div>
+                            <div class="sub-item"><span class="sub-label">充型能力</span><span class="sub-value" id="frameworkFillability">--%</span></div>
+                        </div>
+                        <div class="framework-sub gas-sub">
+                            <h4>💨 发气模型</h4>
+                            <div class="sub-item"><span class="sub-label">型内气压</span><span class="sub-value" id="frameworkGasPressure">--</span></div>
+                            <div class="sub-item"><span class="sub-label">泥范状态</span><span class="sub-value" id="frameworkMoldCond">--</span></div>
+                        </div>
+                        <div class="framework-sub solid-sub">
+                            <h4>❄️ 凝固模型</h4>
+                            <div class="sub-item"><span class="sub-label">线收缩率</span><span class="sub-value" id="frameworkShrinkage">--%</span></div>
+                            <div class="sub-item"><span class="sub-label">凝固时长</span><span class="sub-value" id="frameworkSolidTime">--s</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="optimize-panel" id="optimizePanel" style="display: none;">
+                    <h3>💡 工艺优化建议</h3>
+                    <div id="optimizeContent" class="optimize-content"></div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-panel">
+                    <h2>⚙️ 工艺参数设置</h2>
+                    
+                    <div class="control-group">
+                        <label>
+                            <span class="control-label">铁器类型</span>
+                            <span class="control-value" id="ironwareType">铁锅</span>
+                        </label>
+                        <select id="ironwareSelect" class="ironware-select">
+                            <option value="pot">🍳 铁锅</option>
+                            <option value="cauldron">🏺 青铜鼎</option>
+                            <option value="sword">⚔️ 铁剑</option>
+                            <option value="plow">🌾 铁犁</option>
+                            <option value="axe">🪓 铁斧</option>
+                            <option value="ding">🔱 铜鼎</option>
+                        </select>
+                        <div class="param-hint" id="ironwareHint">日常炊具，表面质量要求高</div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            <span class="control-label">浇铸温度</span>
+                            <span class="control-value" id="tempValue">1450°C</span>
+                        </label>
+                        <input type="range" id="temperature" min="1000" max="1600" value="1450" step="10">
+                        <div class="param-hint">最佳温度: <span id="optTempHint">1400-1500°C</span></div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>
+                            <span class="control-label">泥范湿度</span>
+                            <span class="control-value" id="humidityValue">12%</span>
+                        </label>
+                        <input type="range" id="humidity" min="2" max="25" value="12" step="1">
+                        <div class="param-hint">最佳湿度: <span id="optHumidityHint">10-15%</span></div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">🔥 开始浇铸</button>
+                        <button id="resetBtn" class="btn btn-secondary">🔄 重置</button>
+                    </div>
+                </div>
+
+                <div class="chart-panel">
+                    <h2>📈 湿度-气孔率曲线</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="porosityChart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item current"><span class="dot"></span>当前湿度</span>
+                        <span class="legend-item optimal"><span class="dot"></span>最优区间</span>
+                    </div>
+                </div>
+
+                <div class="history-panel">
+                    <h2>� 浇铸记录</h2>
+                    <div class="history-list" id="historyList">
+                        <p class="empty">暂无记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="framework.js"></script>
+    <script src="ironware-db.js"></script>
+    <script src="chart.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
